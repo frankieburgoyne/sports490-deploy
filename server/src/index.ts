@@ -21,4 +21,4 @@ app.get("/api/message", async (_req, res) => {
 app.use(express.static(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist")));
 
 const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, () => console.log(Server on port ${PORT}));
+app.listen(PORT, () => console.log(`Server on port ${PORT}`));
