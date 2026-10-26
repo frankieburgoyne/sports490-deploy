@@ -52,11 +52,6 @@ Our web application is deployed via pipelines on **Render**:
 * Backend: Deployed as a Node.js web service on Render.
 * Database: Hosted on Neon PostgreSQL.
 
-## Testing
-
-* Unit Tests Location: `/test/unit`
-* Behavioral Tests Location: `/test/casper/`
-
 ## Testing Technology
 
 Ensure all testing runner packages and project dependencies are fully installed via npm.
