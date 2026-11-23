@@ -1,0 +1,45 @@
+import { Link, Route, Routes } from "react-router";
+import { useAuth } from "./auth";
+import { ForgotPage, HomePage, LoginPage, SignupPage } from "./pages";
+
+function TopBar() {
+  const { user, logout } = useAuth();
+  return (
+    <header className="topbar">
+      <Link to="/" className="brand">
+        Gridiron Pulse
+      </Link>
+      <nav>
+        {user ? (
+          <>
+            <span>
+              {user.username} · {user.tokens} tokens · {user.trophies} trophies
+            </span>
+            <button onClick={logout}>Log out</button>
+          </>
+        ) : (
+          <>
+            <Link to="/login">Log in</Link>
+            <Link to="/signup">Sign up</Link>
+          </>
+        )}
+      </nav>
+    </header>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <TopBar />
+      <main>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot" element={<ForgotPage />} />
+        </Routes>
+      </main>
+    </>
+  );
+}

@@ -1,14 +1,19 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import pg from "pg";
+import { setupAuth, authRouter } from "./auth.js";
 
-// Connection to the database
-export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const app = express();
 
+setupAuth(app);
+app.use("/api/auth", authRouter);
+app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
+
 // Serves the built React page
-app.use(express.static(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist")));
+const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
+app.use(express.static(clientDist));
+// Any other address (like /login) gets the React page, and React decides what to show
+app.get("/{*splat}", (_req, res) => res.sendFile(path.join(clientDist, "index.html")));
 
 const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));

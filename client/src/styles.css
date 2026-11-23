@@ -1,0 +1,83 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #0f1720;
+  color: #e8edf2;
+}
+a {
+  color: #7cc4ff;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #16212d;
+  border-bottom: 1px solid #263544;
+}
+.topbar nav {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: none;
+  color: #fff;
+}
+main {
+  max-width: 420px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #16212d;
+  padding: 24px;
+  border-radius: 10px;
+  border: 1px solid #263544;
+}
+.card h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+input {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #33475b;
+  background: #0f1720;
+  color: #e8edf2;
+  font-size: 1rem;
+}
+button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #2d8cf0;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.error {
+  color: #ff8a8a;
+  margin: 0;
+}
+.code {
+  font-family: ui-monospace, monospace;
+  font-size: 1.4rem;
+  letter-spacing: 1px;
+  background: #0f1720;
+  padding: 14px;
+  border-radius: 6px;
+  text-align: center;
+  user-select: all;
+}
