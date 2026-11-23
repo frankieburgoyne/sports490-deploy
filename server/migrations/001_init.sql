@@ -1,14 +1,7 @@
--- This file creates the tables in the Neon (Postgres) database
--- The purpose is to show "proof of life" that the database is working and can be connected to from the app
+-- Up Migration
+-- Creates the cards table: one row per player per season, with their stats
 
-CREATE TABLE messages (
-    id SERIAL PRIMARY KEY,
-    text TEXT NOT NULL
-);
-
-INSERT INTO messages (text) VALUES ('Loaded data from Neon');
-
-CREATE TABLE cards (
+CREATE TABLE IF NOT EXISTS cards (
     player_id TEXT NOT NULL,
     season INT NOT NULL,
     name TEXT NOT NULL,
@@ -41,5 +34,6 @@ CREATE TABLE cards (
     fantasy_points DOUBLE PRECISION NOT NULL,
     PRIMARY KEY (player_id, season)
 );
-CREATE INDEX cards_season_team ON cards (season, team);
-CREATE INDEX cards_season_group ON cards (season, position_group);
+
+CREATE INDEX IF NOT EXISTS cards_season_team ON cards (season, team);
+CREATE INDEX IF NOT EXISTS cards_season_group ON cards (season, position_group);
