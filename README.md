@@ -9,9 +9,6 @@ Gridiron Pulse is a web-based sports application featuring a virtual-token econo
 
 ## Source Control Milestone Note:
 
-The repository is private inside the SCCapstone organization. Render needs the organization to approve its GitHub access, and the request has been submitted.
-Until it is approved, the Render site is deployed from a private mirror copy of this repository's 'main' branch. Once approved, it will be switched to deploy directly from this repository. 
-
 The Neon database already contains the NFL data (a 'cards' table of player-season statistics) and a 'messages' table used by the page.
 The site is deployed and viewable via the render link above, and local deployment is used for testing and development by our team. Running locally requires the database connection string,
 which will not be public in this README. A team member can provide the string if requested to view and test local deployment.
