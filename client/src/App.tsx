@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from "react-router";
 import { useAuth } from "./auth";
+import { CardsPage } from "./CardsPage";
 import { ForgotPage, HomePage, LoginPage, SignupPage } from "./pages";
 
 function TopBar() {
@@ -12,6 +13,7 @@ function TopBar() {
       <nav>
         {user ? (
           <>
+            <Link to="/cards">Cards</Link>
             <span>
               {user.username} · {user.tokens} tokens · {user.trophies} trophies
             </span>
@@ -38,6 +40,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/forgot" element={<ForgotPage />} />
+          <Route path="/cards" element={<CardsPage />} />
         </Routes>
       </main>
     </>
