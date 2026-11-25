@@ -1,5 +1,5 @@
 import express, { Router } from "express";
-import type { Express } from "express";
+import type { Express, NextFunction, Request, Response } from "express";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import passport from "passport";
@@ -93,6 +93,11 @@ export function setupAuth(app: Express) {
 
   app.use(passport.initialize());
   app.use(passport.session());
+}
+
+export function requireLogin(req: Request, res: Response, next: NextFunction) {
+  if (!req.user) return res.status(401).json({ error: "Please log in first." });
+  next();
 }
 
 export const authRouter = Router();
