@@ -121,28 +121,10 @@ select {
   background: #16212d;
   border: 2px solid #4a5a6a;
 }
-.pcard.tier-elite {
-  border-color: #b86bff;
-  background: linear-gradient(180deg, #2a1d3d, #16212d);
-}
-.pcard.tier-gold {
-  border-color: #f2c14e;
-}
-.pcard.tier-silver {
-  border-color: #b8c4cf;
-}
-.pcard.tier-bronze {
-  border-color: #b9774a;
-}
 .pcard-top {
   display: flex;
   justify-content: space-between;
   font-size: 0.8rem;
-}
-.tier-badge {
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-weight: 700;
 }
 .pcard-cost {
   background: #0f1720;

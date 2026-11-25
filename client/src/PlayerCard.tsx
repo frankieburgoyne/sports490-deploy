@@ -30,7 +30,6 @@ export type Card = {
     pat_made: number | null;
     fantasy_points: number;
     tokens: number;
-    tier: "elite" | "gold" | "silver" | "bronze";
 };
 
 // The 3 or 4 stats that matter most for each position group
@@ -94,9 +93,8 @@ export function PlayerCard({ card }: { card: Card }) {
     .join("");
 
 return (
-    <div className={`pcard tier-${card.tier}`}>
+    <div className="pcard">
     <div className="pcard-top">
-        <span className="tier-badge">{card.tier}</span>
         <span className="pcard-cost">{card.tokens} tokens</span>
     </div>
     {showPhoto ? (
