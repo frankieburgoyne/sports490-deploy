@@ -220,3 +220,23 @@ select {
         font-size: 20px;
     }
 }
+
+/* Allows users to select a player card. */
+.prediction-card {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    text-align: center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Highlights a card when hovering over it. */
+.prediction-card:hover {
+    border-color: #94a3b8;
+}
+
+/* Highlights the selected player. */
+.prediction-card.prediction-selected {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 2px #22c55e;
+}

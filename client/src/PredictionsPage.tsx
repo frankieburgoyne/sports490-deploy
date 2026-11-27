@@ -14,7 +14,7 @@ type PredictionPlayer = {
     headshot_url: string | null;
 };
 
-// Each matchup contains two players from the same position
+// Each matchup contains two players from the same position group
 type Matchup = {
     position: string;
     players: PredictionPlayer[];
@@ -23,10 +23,22 @@ type Matchup = {
 export function PredictionsPage() {
     const { user } = useAuth();
 
-    // Stores the matchups and page statu
+    // Stores the matchups and page status
     const [matchups, setMatchups] = useState<Matchup[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+    // Stores the selected player for each matchup
+    const [selectedPlayers, setSelectedPlayers] =
+        useState<Record<string, string>>({});
+
+    // Updates the selected player for a matchup
+    function selectPlayer(position: string, player: PredictionPlayer) {
+        setSelectedPlayers(previous => ({
+            ...previous,
+            [position]: `${player.player_id}-${player.season}`
+        }));
+    }
 
     // Loads random matchups from the backend
     useEffect(() => {
@@ -35,6 +47,7 @@ export function PredictionsPage() {
         api<Matchup[]>("/api/predictions/matchups")
             .then((data) => {
                 setMatchups(data);
+                setSelectedPlayers({});
             })
             .catch((err) => {
                 setError(err.message);
@@ -63,60 +76,82 @@ export function PredictionsPage() {
             {loading && <p>Loading matchups...</p>}
             {error && <p className="error">{error}</p>}
 
-            {/* Creates a matchup for each position group. */}
-                {matchups.map((matchup) => (
-                    <section
-                        className="prediction-matchup"
-                        key={matchup.position}
-                    >
-                        <h2>{matchup.position} Matchup</h2>
+            {/* Creates a matchup for each position group */}
+            {matchups.map((matchup) => (
+                <section
+                    className="prediction-matchup"
+                    key={matchup.position}
+                >
+                    <h2>{matchup.position} Matchup</h2>
 
-                        <div className="prediction-players">
+                    <div className="prediction-players">
 
-                            {/* Displays both players with VS between them. */}
-                            {matchup.players.map((player, index) => (
-                                <div
-                                    key={`${player.player_id}-${player.season}`}
-                                    style={{ display: "contents" }}
+                        {/* Displays both players with VS between them */}
+                        {matchup.players.map((player, index) => (
+                            <div
+                                key={`${player.player_id}-${player.season}`}
+                                style={{ display: "contents" }}
+                            >
+
+                                {/* Adds VS before the second player */}
+                                {index === 1 && (
+                                    <span className="prediction-vs">
+                                        VS
+                                    </span>
+                                )}
+
+                                {/* Allows the user to select a player */}
+                                <button
+                                    type="button"
+                                    className={`pcard prediction-card ${
+                                        selectedPlayers[matchup.position] ===
+                                        `${player.player_id}-${player.season}`
+                                            ? "prediction-selected"
+                                            : ""
+                                    }`}
+                                    onClick={() =>
+                                        selectPlayer(matchup.position, player)
+                                    }
+                                    aria-pressed={
+                                        selectedPlayers[matchup.position] ===
+                                        `${player.player_id}-${player.season}`
+                                    }
                                 >
-                                    {/* Adds VS before the second player. */}
-                                    {index === 1 && (
-                                        <span className="prediction-vs">
-                                            VS
+
+                                    {/* Displays the headshot or player initials */}
+                                    {player.headshot_url ? (
+                                        <img
+                                            className="pcard-photo"
+                                            src={player.headshot_url}
+                                            alt={player.name}
+                                        />
+                                    ) : (
+                                        <span className="pcard-initials">
+                                            {player.name
+                                                .split(" ")
+                                                .map(word => word[0])
+                                                .join("")}
                                         </span>
                                     )}
 
-                                    <div className="pcard">
-                                        {player.headshot_url ? (
-                                            <img
-                                                className="pcard-photo"
-                                                src={player.headshot_url}
-                                                alt={player.name}
-                                            />
-                                        ) : (
-                                            <div className="pcard-initials">
-                                                {player.name
-                                                    .split(" ")
-                                                    .map(word => word[0])
-                                                    .join("")}
-                                            </div>
-                                        )}
+                                    <span className="pcard-name">
+                                        {player.name}
+                                    </span>
 
-                                        <h2 className="pcard-name">
-                                            {player.name}
-                                        </h2>
+                                    <span className="pcard-sub">
+                                        {player.team} - {player.position}
+                                    </span>
 
-                                        <p className="pcard-sub">
-                                            {player.team} - {player.position}
-                                        </p>
+                                    <span>
+                                        Season: {player.season}
+                                    </span>
 
-                                        <p>Season: {player.season}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-                ))}
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            ))}
         </div>
     );
 }
