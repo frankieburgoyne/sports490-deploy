@@ -240,3 +240,52 @@ select {
     border-color: #22c55e;
     box-shadow: 0 0 0 2px #22c55e;
 }
+
+/* Centers the wager controls under each matchup */
+.prediction-wager {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* Styles the wager input */
+.prediction-wager label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.prediction-wager input {
+    width: 160px;
+    padding: 10px;
+    text-align: center;
+}
+
+/* Displays the potential win and loss */
+.prediction-payout {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 14px;
+}
+
+.prediction-win {
+    color: #22c55e;
+}
+
+.prediction-loss {
+    color: #ef4444;
+}
+
+/* Styles the submit button */
+.prediction-wager button {
+    padding: 10px 24px;
+    border-radius: 6px;
+}
+
+.prediction-wager button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

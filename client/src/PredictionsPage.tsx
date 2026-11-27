@@ -32,11 +32,23 @@ export function PredictionsPage() {
     const [selectedPlayers, setSelectedPlayers] =
         useState<Record<string, string>>({});
 
+    // Stores the wager amount for each matchup
+    const [wagers, setWagers] =
+        useState<Record<string, string>>({});
+
     // Updates the selected player for a matchup
     function selectPlayer(position: string, player: PredictionPlayer) {
         setSelectedPlayers(previous => ({
             ...previous,
             [position]: `${player.player_id}-${player.season}`
+        }));
+    }
+
+    // Updates the wager for a specific matchup
+    function updateWager(position: string, amount: string) {
+        setWagers(previous => ({
+            ...previous,
+            [position]: amount
         }));
     }
 
@@ -48,6 +60,7 @@ export function PredictionsPage() {
             .then((data) => {
                 setMatchups(data);
                 setSelectedPlayers({});
+                setWagers({});
             })
             .catch((err) => {
                 setError(err.message);
@@ -149,6 +162,47 @@ export function PredictionsPage() {
                                 </button>
                             </div>
                         ))}
+                    </div>
+
+                    {/* Allows the user to enter a token wager */}
+                    <div className="prediction-wager">
+                        <label>
+                            Token wager
+                            <input
+                                type="number"
+                                min="1"
+                                max={user.tokens}
+                                step="1"
+                                placeholder="Enter tokens"
+                                value={wagers[matchup.position] ?? ""}
+                                onChange={event =>
+                                    updateWager(
+                                        matchup.position,
+                                        event.target.value
+                                    )
+                                }
+                            />
+                        </label>
+
+                        {/* Calculates the potential win and loss */}
+                        {Number(wagers[matchup.position]) > 0 &&
+                         Number.isInteger(Number(wagers[matchup.position])) &&
+                         Number(wagers[matchup.position]) <= user.tokens && (
+                            <div className="prediction-payout">
+                                <span className="prediction-win">
+                                    Potential win: +{Number(wagers[matchup.position]) * 2}
+                                </span>
+
+                                <span className="prediction-loss">
+                                    Potential loss: -{Number(wagers[matchup.position])}
+                                </span>
+                            </div>
+                        )}
+
+                        {/* Submission will be connected to the backend */}
+                        <button type="button" disabled>
+                            Submit Prediction
+                        </button>
                     </div>
                 </section>
             ))}
