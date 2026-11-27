@@ -178,3 +178,45 @@ select {
   margin: 0;
   font-weight: 600;
 }
+
+/* Predictions Page */ 
+
+/* Centers each position matchup. */
+.prediction-matchup {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+/* Places both player cards on either side of VS. */
+.prediction-players {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+/* Keeps both player cards the same width. */
+.prediction-players .pcard {
+    width: 240px;
+    max-width: 40%;
+    box-sizing: border-box;
+}
+
+/* Styles the VS between the players. */
+.prediction-vs {
+    font-size: 28px;
+    font-weight: bold;
+    font-style: italic;
+    color: #94a3b8;
+}
+
+/* Adjusts spacing for smaller screens. */
+@media (max-width: 600px) {
+    .prediction-players {
+        gap: 10px;
+    }
+
+    .prediction-vs {
+        font-size: 20px;
+    }
+}

@@ -1,14 +1,122 @@
-// display prediction page and explain to user 
-// how to use it
+import { useEffect, useState } from "react";
+import { Navigate } from "react-router";
+import { api, useAuth } from "./auth";
+import "./styles.css";
+
+// Information used to display each player
+type PredictionPlayer = {
+    player_id: string;
+    name: string;
+    season: number;
+    position: string;
+    position_group: string;
+    team: string;
+    headshot_url: string | null;
+};
+
+// Each matchup contains two players from the same position
+type Matchup = {
+    position: string;
+    players: PredictionPlayer[];
+};
+
 export function PredictionsPage() {
+    const { user } = useAuth();
+
+    // Stores the matchups and page statu
+    const [matchups, setMatchups] = useState<Matchup[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    // Loads random matchups from the backend
+    useEffect(() => {
+        if (!user) return;
+
+        api<Matchup[]>("/api/predictions/matchups")
+            .then((data) => {
+                setMatchups(data);
+            })
+            .catch((err) => {
+                setError(err.message);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
+    }, [user?.id]);
+
+    // Makes sure the user is logged in
+    if (user === undefined) return <p>Loading...</p>;
+    if (user === null) return <Navigate to="/login" replace />;
+
     return (
-        <div className= "cards-page">
-            {/*header and intructions */}
-            <h1> Player Predictions </h1>
-            <p className= "muted">
-                Predict which player will earn more fantasy
-                points and wager your tokens for a chance to win more.
+        <div className="cards-page">
+            <h1>Player Predictions</h1>
+
+            <p className="muted">
+                Predict which player will earn more fantasy points
+                and wager your tokens for a chance to win more.
             </p>
+
+            <p>Available tokens: {user.tokens}</p>
+
+            {/* Displays loading or error messages */}
+            {loading && <p>Loading matchups...</p>}
+            {error && <p className="error">{error}</p>}
+
+            {/* Creates a matchup for each position group. */}
+                {matchups.map((matchup) => (
+                    <section
+                        className="prediction-matchup"
+                        key={matchup.position}
+                    >
+                        <h2>{matchup.position} Matchup</h2>
+
+                        <div className="prediction-players">
+
+                            {/* Displays both players with VS between them. */}
+                            {matchup.players.map((player, index) => (
+                                <div
+                                    key={`${player.player_id}-${player.season}`}
+                                    style={{ display: "contents" }}
+                                >
+                                    {/* Adds VS before the second player. */}
+                                    {index === 1 && (
+                                        <span className="prediction-vs">
+                                            VS
+                                        </span>
+                                    )}
+
+                                    <div className="pcard">
+                                        {player.headshot_url ? (
+                                            <img
+                                                className="pcard-photo"
+                                                src={player.headshot_url}
+                                                alt={player.name}
+                                            />
+                                        ) : (
+                                            <div className="pcard-initials">
+                                                {player.name
+                                                    .split(" ")
+                                                    .map(word => word[0])
+                                                    .join("")}
+                                            </div>
+                                        )}
+
+                                        <h2 className="pcard-name">
+                                            {player.name}
+                                        </h2>
+
+                                        <p className="pcard-sub">
+                                            {player.team} - {player.position}
+                                        </p>
+
+                                        <p>Season: {player.season}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                ))}
         </div>
     );
 }
