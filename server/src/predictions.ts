@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { pool } from "./db.js";
+import { rollScore } from "./cardValue.js";
 
 // Handles requests for player predictions.
 export const predictionsRouter = Router();
@@ -137,6 +138,223 @@ predictionsRouter.get("/matchups", async (req, res) => {
 
     } finally {
         // Releases the database connection.
+        client.release();
+    }
+
+});
+
+// Handles submitting and completing a prediction.
+predictionsRouter.post("/submit", async (req, res) => {
+    const userId = req.user!.id;
+    const { predictionId, selectedPlayer, wager } = req.body ?? {};
+
+    // Makes sure the prediction ID is valid.
+    if (!Number.isSafeInteger(predictionId) || predictionId <= 0) {
+        return res.status(400).json({
+            error: "Invalid prediction ID."
+        });
+    }
+
+    // Makes sure one of the two players was selected.
+    if (selectedPlayer !== 1 && selectedPlayer !== 2) {
+        return res.status(400).json({
+            error: "Select a valid player."
+        });
+    }
+
+    // Makes sure the wager is a positive whole number.
+    if (!Number.isSafeInteger(wager) || wager <= 0) {
+        return res.status(400).json({
+            error: "Enter a valid token wager."
+        });
+    }
+
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        // Retrieves and locks the user's current token balance.
+        const userResult = await client.query(
+            `SELECT tokens FROM users
+             WHERE id = $1
+             FOR UPDATE`,
+            [userId]
+        );
+
+        const user = userResult.rows[0];
+
+        // Checks that the user exists.
+        if (!user) {
+            await client.query("ROLLBACK");
+
+            return res.status(404).json({
+                error: "User not found."
+            });
+        }
+
+        // Checks that the user has enough tokens.
+        if (wager > user.tokens) {
+            await client.query("ROLLBACK");
+
+            return res.status(400).json({
+                error: "Not enough tokens."
+            });
+        }
+
+        // Retrieves the prediction belonging to this user.
+        const predictionResult = await client.query(
+            `SELECT * FROM predictions
+             WHERE id = $1
+             AND user_id = $2
+             FOR UPDATE`,
+            [predictionId, userId]
+        );
+
+        const prediction = predictionResult.rows[0];
+
+        // Makes sure the prediction exists.
+        if (!prediction) {
+            await client.query("ROLLBACK");
+
+            return res.status(404).json({
+                error: "Prediction not found."
+            });
+        }
+
+        // Prevents the same prediction from being submitted twice.
+        if (prediction.status !== "pending") {
+            await client.query("ROLLBACK");
+
+            return res.status(409).json({
+                error: "This prediction is already completed."
+            });
+        }
+
+        // Retrieves the first player's fantasy points.
+        const playerOne = await client.query(
+            `SELECT fantasy_points FROM cards
+             WHERE player_id = $1
+             AND season = $2`,
+            [
+                prediction.player_one_id,
+                prediction.player_one_season
+            ]
+        );
+
+        // Retrieves the second player's fantasy points.
+        const playerTwo = await client.query(
+            `SELECT fantasy_points FROM cards
+             WHERE player_id = $1
+             AND season = $2`,
+            [
+                prediction.player_two_id,
+                prediction.player_two_season
+            ]
+        );
+
+        // Makes sure both player cards exist.
+        if (!playerOne.rows[0] || !playerTwo.rows[0]) {
+            throw new Error("Player card not found.");
+        }
+
+        // Simulates both players using the shared scoring function.
+        const playerOneScore = rollScore(
+            playerOne.rows[0].fantasy_points
+        );
+
+        const playerTwoScore = rollScore(
+            playerTwo.rows[0].fantasy_points
+        );
+
+        // Determines which player won the matchup.
+        let winner = 0;
+
+        if (playerOneScore > playerTwoScore) {
+            winner = 1;
+        } else if (playerTwoScore > playerOneScore) {
+            winner = 2;
+        }
+
+        // Calculates the result and token change.
+        let outcome = "tie";
+        let tokenChange = 0;
+
+        if (winner !== 0) {
+            if (selectedPlayer === winner) {
+                outcome = "win";
+                tokenChange = wager * 2;
+            } else {
+                outcome = "loss";
+                tokenChange = -wager;
+            }
+        }
+
+        // Prevents the balance from exceeding the database integer limit.
+        if (user.tokens + tokenChange > 2147483647) {
+            await client.query("ROLLBACK");
+
+            return res.status(400).json({
+                error: "Token balance limit exceeded."
+            });
+        }
+
+        // Updates the user's token balance.
+        const updatedUser = await client.query(
+            `UPDATE users
+             SET tokens = tokens + $1
+             WHERE id = $2
+             RETURNING id, username, tokens, trophies, is_demo`,
+            [tokenChange, userId]
+        );
+
+        // Saves the completed prediction and its results.
+        await client.query(
+            `UPDATE predictions
+             SET selected_player = $1,
+                 wager = $2,
+                 player_one_score = $3,
+                 player_two_score = $4,
+                 token_change = $5,
+                 status = 'completed',
+                 resolved_at = now()
+             WHERE id = $6`,
+            [
+                selectedPlayer,
+                wager,
+                playerOneScore,
+                playerTwoScore,
+                tokenChange,
+                predictionId
+            ]
+        );
+
+        // Saves the prediction and token balance together.
+        await client.query("COMMIT");
+
+        // Sends the results and updated user back to the frontend.
+        res.json({
+            predictionId,
+            selectedPlayer,
+            playerOneScore,
+            playerTwoScore,
+            winner,
+            outcome,
+            wager,
+            tokenChange,
+            user: updatedUser.rows[0]
+        });
+
+    } catch (error) {
+        await client.query("ROLLBACK");
+
+        console.error("Error submitting prediction:", error);
+
+        res.status(500).json({
+            error: "Unable to submit prediction."
+        });
+
+    } finally {
         client.release();
     }
 });
