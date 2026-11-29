@@ -178,3 +178,114 @@ select {
   margin: 0;
   font-weight: 600;
 }
+
+/* Predictions Page */ 
+
+/* Centers each position matchup. */
+.prediction-matchup {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+/* Places both player cards on either side of VS. */
+.prediction-players {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+/* Keeps both player cards the same width. */
+.prediction-players .pcard {
+    width: 240px;
+    max-width: 40%;
+    box-sizing: border-box;
+}
+
+/* Styles the VS between the players. */
+.prediction-vs {
+    font-size: 28px;
+    font-weight: bold;
+    font-style: italic;
+    color: #94a3b8;
+}
+
+/* Adjusts spacing for smaller screens. */
+@media (max-width: 600px) {
+    .prediction-players {
+        gap: 10px;
+    }
+
+    .prediction-vs {
+        font-size: 20px;
+    }
+}
+
+/* Allows users to select a player card. */
+.prediction-card {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    text-align: center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Highlights a card when hovering over it. */
+.prediction-card:hover {
+    border-color: #94a3b8;
+}
+
+/* Highlights the selected player. */
+.prediction-card.prediction-selected {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 2px #22c55e;
+}
+
+/* Centers the wager controls under each matchup */
+.prediction-wager {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* Styles the wager input */
+.prediction-wager label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.prediction-wager input {
+    width: 160px;
+    padding: 10px;
+    text-align: center;
+}
+
+/* Displays the potential win and loss */
+.prediction-payout {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 14px;
+}
+
+.prediction-win {
+    color: #22c55e;
+}
+
+.prediction-loss {
+    color: #ef4444;
+}
+
+/* Styles the submit button */
+.prediction-wager button {
+    padding: 10px 24px;
+    border-radius: 6px;
+}
+
+.prediction-wager button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

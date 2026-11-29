@@ -3,12 +3,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setupAuth, authRouter, requireLogin } from "./auth.js";
 import { cardsRouter } from "./cards.js";
+import { predictionsRouter } from "./predictions.js";
 
 const app = express();
 
 setupAuth(app);
 app.use("/api/auth", authRouter);
 app.use("/api/cards", requireLogin, cardsRouter);
+app.use("/api/predictions", requireLogin, predictionsRouter);
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
 
 // Serves the built React page
