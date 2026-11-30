@@ -299,13 +299,16 @@ predictionsRouter.post("/submit", async (req, res) => {
             });
         }
 
-        // Updates the user's token balance.
+        // Winning against Pulse Bot awards one trophy.
+        const trophyChange = outcome === "win" ? 1 : 0;
+
         const updatedUser = await client.query(
             `UPDATE users
-             SET tokens = tokens + $1
-             WHERE id = $2
-             RETURNING id, username, tokens, trophies, is_demo`,
-            [tokenChange, userId]
+            SET tokens = tokens + $1,
+                trophies = trophies + $2
+            WHERE id = $3
+            RETURNING id, username, tokens, trophies, is_demo`,
+            [tokenChange, trophyChange, userId]
         );
 
         // Saves the completed prediction and its results.
@@ -342,6 +345,7 @@ predictionsRouter.post("/submit", async (req, res) => {
             outcome,
             wager,
             tokenChange,
+            trophyChange,
             user: updatedUser.rows[0]
         });
 
@@ -356,5 +360,71 @@ predictionsRouter.post("/submit", async (req, res) => {
 
     } finally {
         client.release();
+    }
+});
+
+// Returns completed bot matchups for the signed-in user.
+// This makes saved results visible after a refresh.
+predictionsRouter.get("/history", async (req, res) => {
+    try {
+        const { rows } = await pool.query(
+            `SELECT
+                p.id,
+                p.position_group,
+                p.selected_player,
+                p.player_one_score,
+                p.player_two_score,
+                p.token_change,
+                one_card.name AS player_one_name,
+                two_card.name AS player_two_name
+             FROM predictions p
+             JOIN cards one_card
+               ON one_card.player_id = p.player_one_id
+              AND one_card.season = p.player_one_season
+             JOIN cards two_card
+               ON two_card.player_id = p.player_two_id
+              AND two_card.season = p.player_two_season
+             WHERE p.user_id = $1
+               AND p.status = 'completed'
+             ORDER BY p.resolved_at DESC, p.id DESC
+             LIMIT 20`,
+            [req.user!.id]
+        );
+
+        res.json(rows);
+    } catch (error) {
+        console.error("Error loading prediction history:", error);
+        res.status(500).json({ error: "Unable to load matchup history." });
+    }
+});
+
+// Ranks users by trophies, then wins, then net token change.
+predictionsRouter.get("/leaderboard", async (_req, res) => {
+    try {
+        const { rows } = await pool.query(
+            `SELECT
+                u.id,
+                u.username,
+                u.trophies,
+                COUNT(p.id) FILTER (
+                    WHERE p.status = 'completed' AND p.token_change > 0
+                )::int AS wins,
+                COUNT(p.id) FILTER (
+                    WHERE p.status = 'completed' AND p.token_change < 0
+                )::int AS losses,
+                COALESCE(SUM(p.token_change) FILTER (
+                    WHERE p.status = 'completed'
+                ), 0)::int AS net_tokens
+             FROM users u
+             LEFT JOIN predictions p ON p.user_id = u.id
+             GROUP BY u.id, u.username, u.trophies
+             ORDER BY u.trophies DESC, wins DESC, net_tokens DESC, u.username ASC
+             LIMIT 50`
+        );
+
+        res.json(rows);
+    } catch (error) {
+        console.error("Error loading leaderboard:", error);
+        res.status(500).json({ error: "Unable to load leaderboard." });
     }
 });

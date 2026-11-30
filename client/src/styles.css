@@ -331,3 +331,61 @@ select {
 .prediction-result button {
     margin-top: 10px;
 }
+
+.matchup-history {
+    margin: 32px auto;
+    max-width: 760px;
+}
+
+.matchup-history-list {
+    display: grid;
+    gap: 12px;
+}
+
+.history-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+    background: #152232;
+    border: 1px solid #263544;
+    border-radius: 8px;
+}
+
+.history-card span {
+    white-space: nowrap;
+}
+
+.leaderboard-page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.leaderboard-table-wrap {
+    overflow-x: auto;
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 18px;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #263544;
+}
+
+.leaderboard-current-user {
+    background: #1d3b36;
+}
+
+@media (max-width: 600px) {
+    .history-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -31,7 +31,19 @@ type PredictionResult = {
     outcome: "win" | "loss" | "tie";
     wager: number;
     tokenChange: number;
+    trophyChange: number;
     user: User;
+};
+
+type MatchupHistory = {
+    id: number;
+    position_group: string;
+    selected_player: number;
+    player_one_score: number;
+    player_two_score: number;
+    token_change: number;
+    player_one_name: string;
+    player_two_name: string;
 };
 
 export function PredictionsPage() {
@@ -62,6 +74,12 @@ export function PredictionsPage() {
     const [results, setResults] =
         useState<Record<string, PredictionResult>>({});
 
+    const [history, setHistory] = useState<MatchupHistory[]>([]);
+
+    async function loadHistory() {
+        const data = await api<MatchupHistory[]>("/api/predictions/history");
+        setHistory(data);
+    }
     // Updates the selected player for a matchup.
     function selectPlayer(position: string, player: PredictionPlayer) {
         if (submitting || results[position]) return;
@@ -128,6 +146,8 @@ export function PredictionsPage() {
                 ...previous,
                 [matchup.position]: result
             }));
+
+            await loadHistory();
 
         } catch (err) {
             setError(
@@ -231,11 +251,11 @@ export function PredictionsPage() {
 
     return (
         <div className="cards-page">
-            <h1>Player Predictions</h1>
+            <h1>Pulse Bot Matchups</h1>
 
             <p className="muted">
-                Predict which player will earn more fantasy points
-                and wager your tokens for a chance to win more.
+                Choose your player. Pulse Bot receives the other player, then
+                their simulated historical scores decide the matchup.
             </p>
 
             <p>Available tokens: {user.tokens}</p>
@@ -332,7 +352,7 @@ export function PredictionsPage() {
                     {/* Allows the user to enter a token wager */}
                     <div className="prediction-wager">
                         <label>
-                            Token wager
+                            Token wager against Pulse Bot
                             <input
                                 type="number"
                                 min="1"
@@ -388,7 +408,7 @@ export function PredictionsPage() {
                                 ? "Prediction Completed"
                                 : submitting === matchup.position
                                     ? "Submitting..."
-                                    : "Submit Prediction"}
+                                    : "Play Pulse Bot"}
                         </button>
 
                         {/* Displays the completed prediction results */}
@@ -405,10 +425,10 @@ export function PredictionsPage() {
                                     }
                                 >
                                     {results[matchup.position].outcome === "win"
-                                        ? "Prediction Won!"
+                                        ? "You beat Pulse Bot!"
                                         : results[matchup.position].outcome === "loss"
-                                            ? "Prediction Lost!"
-                                            : "Prediction Tied!"}
+                                            ? "Pulse Bot won this matchup."
+                                            : "Matchup tied!"}
                                 </h3>
 
                                 {/* Displays both simulated player scores */}
@@ -445,6 +465,10 @@ export function PredictionsPage() {
                                         ? "+"
                                         : ""}
                                     {results[matchup.position].tokenChange}
+                                    
+                                    {results[matchup.position].trophyChange > 0 && (
+                                        <p className="prediction-win">Trophy earned: +1</p>
+                                    )}
                                 </p>
 
                                 {/* Generates another matchup for this position */}
@@ -466,6 +490,61 @@ export function PredictionsPage() {
                     </div>
                 </section>
             ))}
+
+            <section className="matchup-history">
+    <h2>Saved Matchup History</h2>
+
+    {history.length === 0 ? (
+        <p className="muted">
+            Complete a Pulse Bot matchup to see it saved here.
+        </p>
+    ) : (
+        <div className="matchup-history-list">
+            {history.map((entry) => {
+                const userName =
+                    entry.selected_player === 1
+                        ? entry.player_one_name
+                        : entry.player_two_name;
+
+                const botName =
+                    entry.selected_player === 1
+                        ? entry.player_two_name
+                        : entry.player_one_name;
+
+                const userScore =
+                    entry.selected_player === 1
+                        ? entry.player_one_score
+                        : entry.player_two_score;
+
+                const botScore =
+                    entry.selected_player === 1
+                        ? entry.player_two_score
+                        : entry.player_one_score;
+
+                const won = userScore > botScore;
+                const tied = userScore === botScore;
+
+                return (
+                    <article className="history-card" key={entry.id}>
+                        <strong>
+                            {entry.position_group}: {userName} vs. Pulse Bot ({botName})
+                        </strong>
+
+                        <span>
+                            {userScore} - {botScore} points
+                        </span>
+
+                        <span className={won ? "prediction-win" : tied ? "" : "prediction-loss"}>
+                            {won ? "Win" : tied ? "Tie" : "Loss"} ·{" "}
+                            {entry.token_change > 0 ? "+" : ""}
+                            {entry.token_change} tokens
+                        </span>
+                    </article>
+                );
+            })}
+        </div>
+    )}
+</section>
         </div>
     );
 }

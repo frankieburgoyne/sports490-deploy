@@ -1,24 +1,30 @@
 import { Link, Route, Routes } from "react-router";
 import { useAuth } from "./auth";
 import { CardsPage } from "./CardsPage";
+import { LeaderboardPage } from "./LeaderboardPage";
 import { PredictionsPage } from "./PredictionsPage";
 import { ForgotPage, HomePage, LoginPage, SignupPage } from "./pages";
 
 function TopBar() {
   const { user, logout } = useAuth();
+
   return (
     <header className="topbar">
       <Link to="/" className="brand">
         Gridiron Pulse
       </Link>
+
       <nav>
         {user ? (
           <>
             <Link to="/cards">Cards</Link>
-            <Link to= "/predictions"> Predictions</Link>
+            <Link to="/predictions">Predictions</Link>
+            <Link to="/leaderboard">Leaderboard</Link>
+
             <span>
               {user.username} · {user.tokens} tokens · {user.trophies} trophies
             </span>
+
             <button onClick={logout}>Log out</button>
           </>
         ) : (
@@ -36,6 +42,7 @@ export default function App() {
   return (
     <>
       <TopBar />
+
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -44,6 +51,7 @@ export default function App() {
           <Route path="/forgot" element={<ForgotPage />} />
           <Route path="/cards" element={<CardsPage />} />
           <Route path="/predictions" element={<PredictionsPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
         </Routes>
       </main>
     </>
