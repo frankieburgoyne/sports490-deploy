@@ -289,3 +289,45 @@ select {
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* Highlights the winning player. */
+.prediction-card.prediction-card-winner {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 2px #22c55e;
+}
+
+/* Highlights the losing player. */
+.prediction-card.prediction-card-loser {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 2px #ef4444;
+}
+
+/* Highlights both players if the matchup is tied. */
+.prediction-card.prediction-card-tie {
+    border-color: #eab308;
+    box-shadow: 0 0 0 2px #eab308;
+}
+
+/* Keeps completed player cards visible. */
+.prediction-card:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+/* Styles the completed prediction results. */
+.prediction-result {
+    margin-top: 15px;
+    padding: 20px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background-color: #1e293b;
+    min-width: 260px;
+}
+
+.prediction-result h3 {
+    margin-top: 0;
+}
+
+.prediction-result button {
+    margin-top: 10px;
+}
