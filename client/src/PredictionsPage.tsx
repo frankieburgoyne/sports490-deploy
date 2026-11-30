@@ -272,10 +272,16 @@ export function PredictionsPage() {
                                 <button
                                     type="button"
                                     className={`pcard prediction-card ${
-                                        selectedPlayers[matchup.position] ===
-                                        `${player.player_id}-${player.season}`
-                                            ? "prediction-selected"
-                                            : ""
+                                        results[matchup.position]
+                                            ? results[matchup.position].winner === 0
+                                                ? "prediction-card-tie"
+                                                : results[matchup.position].winner === index + 1
+                                                    ? "prediction-card-winner"
+                                                    : "prediction-card-loser"
+                                            : selectedPlayers[matchup.position] ===
+                                            `${player.player_id}-${player.season}`
+                                                ? "prediction-selected"
+                                                : ""
                                     }`}
                                     onClick={() =>
                                         selectPlayer(matchup.position, player)
