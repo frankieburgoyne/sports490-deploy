@@ -54,6 +54,10 @@ export function PredictionsPage() {
     const [submitting, setSubmitting] =
         useState<string | null>(null);
 
+    // Tracks which matchup is being replaced.
+    const [replacing, setReplacing] =
+    useState<string | null>(null);
+
     // Stores the completed results for each position.
     const [results, setResults] =
         useState<Record<string, PredictionResult>>({});
@@ -80,7 +84,7 @@ export function PredictionsPage() {
 
     // Submits the selected player and wager to the backend.
     async function submitPrediction(matchup: Matchup) {
-        if (!user || submitting || results[matchup.position]) return;
+        if (!user || submitting || replacing || results[matchup.position]) return;
 
         const wager = Number(wagers[matchup.position]);
 
@@ -134,6 +138,68 @@ export function PredictionsPage() {
 
         } finally {
             setSubmitting(null);
+        }
+    }
+
+    // Generates a new matchup for a completed position.
+    async function newMatchup(position: string) {
+        if (submitting || replacing || !results[position]) return;
+
+        setReplacing(position);
+        setError("");
+
+        try {
+            // Retrieves matchups from the backend.
+            const data = await api<Matchup[]>(
+                "/api/predictions/matchups"
+            );
+
+            // Finds the replacement for the selected position.
+            const replacement = data.find(
+                matchup => matchup.position === position
+            );
+
+            if (!replacement) {
+                throw new Error("Unable to find a new matchup.");
+            }
+
+            // Replaces only the completed matchup.
+            setMatchups(previous =>
+                previous.map(matchup =>
+                    matchup.position === position
+                        ? replacement
+                        : matchup
+                )
+            );
+
+            // Clears the previous player selection.
+            setSelectedPlayers(previous => ({
+                ...previous,
+                [position]: ""
+            }));
+
+            // Clears the previous wager.
+            setWagers(previous => ({
+                ...previous,
+                [position]: ""
+            }));
+
+            // Removes the previous prediction results.
+            setResults(previous => {
+                const updated = { ...previous };
+                delete updated[position];
+                return updated;
+            });
+
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Unable to generate a new matchup."
+            );
+
+        } finally {
+            setReplacing(null);
         }
     }
 
@@ -302,7 +368,7 @@ export function PredictionsPage() {
                             type="button"
                             onClick={() => submitPrediction(matchup)}
                             disabled={
-                                submitting !== null ||
+                                replacing !== null ||
                                 !!results[matchup.position] ||
                                 !selectedPlayers[matchup.position] ||
                                 !Number.isSafeInteger(
@@ -374,6 +440,20 @@ export function PredictionsPage() {
                                         : ""}
                                     {results[matchup.position].tokenChange}
                                 </p>
+
+                                {/* Generates another matchup for this position */}
+                                <button
+                                    type="button"
+                                    onClick={() => newMatchup(matchup.position)}
+                                    disabled={
+                                        replacing !== null ||
+                                        submitting !== null
+                                    }
+                                >
+                                    {replacing === matchup.position
+                                        ? "Loading New Matchup..."
+                                        : "New Matchup"}
+                                </button>
 
                             </div>
                         )}
