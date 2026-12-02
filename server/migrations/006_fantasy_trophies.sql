@@ -1,3 +1,4 @@
+-- Up Migration
 -- Change fantasy wins trophy rating system.
 
 ALTER TABLE users
