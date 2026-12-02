@@ -16,6 +16,7 @@ declare global {
       username: string;
       tokens: number;
       trophies: number;
+      fantasy_trophies: number;
       is_demo: boolean;
     }
   }
@@ -23,7 +24,7 @@ declare global {
 
 const LocalStrategy = passportLocal.Strategy;
 const PgStore = connectPgSimple(session);
-const USER_COLUMNS = "id, username, tokens, trophies, is_demo";
+const USER_COLUMNS = "id, username, tokens, trophies, fantasy_trophies, is_demo";
 
 // Generate a recovery code
 function newRecoveryCode(): string {

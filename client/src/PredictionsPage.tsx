@@ -251,11 +251,11 @@ export function PredictionsPage() {
 
     return (
         <div className="cards-page">
-            <h1>Pulse Bot Matchups</h1>
+            <h1>Player Predictions</h1>
 
             <p className="muted">
-                Choose your player. Pulse Bot receives the other player, then
-                their simulated historical scores decide the matchup.
+                Choose the player you think will score more. Their simulated
+                historical scores decide whether your prediction is correct.
             </p>
 
             <p>Available tokens: {user.tokens}</p>
@@ -352,7 +352,7 @@ export function PredictionsPage() {
                     {/* Allows the user to enter a token wager */}
                     <div className="prediction-wager">
                         <label>
-                            Token wager against Pulse Bot
+                            Token wager
                             <input
                                 type="number"
                                 min="1"
@@ -408,7 +408,7 @@ export function PredictionsPage() {
                                 ? "Prediction Completed"
                                 : submitting === matchup.position
                                     ? "Submitting..."
-                                    : "Play Pulse Bot"}
+                                    : "Submit Prediction"}
                         </button>
 
                         {/* Displays the completed prediction results */}
@@ -425,9 +425,9 @@ export function PredictionsPage() {
                                     }
                                 >
                                     {results[matchup.position].outcome === "win"
-                                        ? "You beat Pulse Bot!"
+                                        ? "Your prediction was correct!"
                                         : results[matchup.position].outcome === "loss"
-                                            ? "Pulse Bot won this matchup."
+                                            ? "Your prediction was incorrect."
                                             : "Matchup tied!"}
                                 </h3>
 
@@ -492,11 +492,11 @@ export function PredictionsPage() {
             ))}
 
             <section className="matchup-history">
-    <h2>Saved Matchup History</h2>
+    <h2>Saved Prediction History</h2>
 
     {history.length === 0 ? (
         <p className="muted">
-            Complete a Pulse Bot matchup to see it saved here.
+            Complete a prediction to see it saved here.
         </p>
     ) : (
         <div className="matchup-history-list">
@@ -506,7 +506,7 @@ export function PredictionsPage() {
                         ? entry.player_one_name
                         : entry.player_two_name;
 
-                const botName =
+                const comparisonName =
                     entry.selected_player === 1
                         ? entry.player_two_name
                         : entry.player_one_name;
@@ -516,22 +516,22 @@ export function PredictionsPage() {
                         ? entry.player_one_score
                         : entry.player_two_score;
 
-                const botScore =
+                const comparisonScore =
                     entry.selected_player === 1
                         ? entry.player_two_score
                         : entry.player_one_score;
 
-                const won = userScore > botScore;
-                const tied = userScore === botScore;
+                const won = userScore > comparisonScore;
+                const tied = userScore === comparisonScore;
 
                 return (
                     <article className="history-card" key={entry.id}>
                         <strong>
-                            {entry.position_group}: {userName} vs. Pulse Bot ({botName})
+                            {entry.position_group}: {userName} over {comparisonName}
                         </strong>
 
                         <span>
-                            {userScore} - {botScore} points
+                            {userScore} - {comparisonScore} points
                         </span>
 
                         <span className={won ? "prediction-win" : tied ? "" : "prediction-loss"}>

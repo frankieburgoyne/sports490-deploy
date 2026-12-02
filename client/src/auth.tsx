@@ -5,6 +5,7 @@ export type User = {
   username: string;
   tokens: number;
   trophies: number;
+  fantasy_trophies: number;
   is_demo: boolean;
 };
 

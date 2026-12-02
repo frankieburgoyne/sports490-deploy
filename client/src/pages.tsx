@@ -25,8 +25,9 @@ export function HomePage() {
     <div className="card">
       <h1>Welcome, {user.username}</h1>
       <p>Tokens: {user.tokens}</p>
-      <p>Trophies: {user.trophies}</p>
+      <p>Fantasy trophies: {user.fantasy_trophies ?? 0}</p>
       <Link to="/cards">Browse player cards</Link>
+      <Link to="/fantasy">Join the weekly fantasy draft</Link>
     </div>
   );
 }

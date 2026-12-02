@@ -6,9 +6,7 @@ type LeaderboardEntry = {
   id: number;
   username: string;
   trophies: number;
-  wins: number;
-  losses: number;
-  net_tokens: number;
+  contests: number;
 };
 
 export function LeaderboardPage() {
@@ -20,7 +18,7 @@ export function LeaderboardPage() {
   useEffect(() => {
     if (!user) return;
 
-    api<LeaderboardEntry[]>("/api/predictions/leaderboard")
+    api<LeaderboardEntry[]>("/api/fantasy/leaderboard")
       .then(setEntries)
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Unable to load leaderboard.")
@@ -33,9 +31,9 @@ export function LeaderboardPage() {
 
   return (
     <section className="card leaderboard-page">
-      <h1>Pulse Leaderboard</h1>
+      <h1>Fantasy Trophy Leaderboard</h1>
       <p className="muted">
-        Ranked by trophies, then wins, then net token change.
+        Your current fantasy trophy rating is the main ranking system. Win to climb; finish fourth or fifth to lose trophies.
       </p>
 
       {loading && <p>Loading leaderboard...</p>}
@@ -48,10 +46,8 @@ export function LeaderboardPage() {
               <tr>
                 <th>Rank</th>
                 <th>Player</th>
-                <th>Trophies</th>
-                <th>Wins</th>
-                <th>Losses</th>
-                <th>Net Tokens</th>
+                <th>Fantasy Trophies</th>
+                <th>Contests Played</th>
               </tr>
             </thead>
             <tbody>
@@ -65,13 +61,8 @@ export function LeaderboardPage() {
                     {entry.username}
                     {entry.id === user.id ? " (You)" : ""}
                   </td>
-                  <td>{entry.trophies}</td>
-                  <td>{entry.wins}</td>
-                  <td>{entry.losses}</td>
-                  <td className={entry.net_tokens >= 0 ? "prediction-win" : "prediction-loss"}>
-                    {entry.net_tokens > 0 ? "+" : ""}
-                    {entry.net_tokens}
-                  </td>
+                  <td className="trophy-total">🏆 {entry.trophies}</td>
+                  <td>{entry.contests}</td>
                 </tr>
               ))}
             </tbody>

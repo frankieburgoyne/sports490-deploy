@@ -382,6 +382,48 @@ select {
 .leaderboard-current-user {
     background: #1d3b36;
 }
+.trophy-total { color: #facc15; font-weight: 800; }
+
+/* Fantasy snake draft */
+.fantasy-page { display: grid; gap: 24px; }
+.fantasy-hero { background: #16212d; border: 1px solid #263544; border-radius: 12px; padding: 24px; }
+.fantasy-hero h1 { margin: 4px 0 8px; }
+.eyebrow { color: #7cc4ff; font-size: .78rem; font-weight: 700; letter-spacing: .1em; margin: 0; }
+.slot-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+.slot { border: 1px dashed #53687d; border-radius: 999px; color: #8da2b5; padding: 6px 10px; }
+.slot.filled { background: #1d3b36; border: 1px solid #3ca879; color: #d8ffe9; }
+.draft-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.draft-card-grid { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
+.draft-card button { margin-top: auto; font-size: .85rem; padding: 8px; }
+.draft-board { background: #16212d; border: 1px solid #263544; border-radius: 12px; max-height: 700px; overflow: auto; padding: 16px; position: sticky; top: 16px; }
+.draft-board h2 { margin-top: 0; }
+.draft-pick { border-top: 1px solid #263544; display: grid; gap: 6px; grid-template-columns: 32px 1fr; padding: 10px 0; font-size: .85rem; }
+.draft-pick span:nth-child(3) { color: #7cc4ff; font-weight: 700; grid-column: 2; }
+.draft-pick span:nth-child(4) { color: #8da2b5; grid-column: 2; }
+.results-table-wrap { background: #16212d; border: 1px solid #263544; border-radius: 12px; overflow-x: auto; padding: 8px 18px; }
+.fantasy-join { max-width: 560px; margin: 0 auto; }
+.contest-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.secondary-action { background: #263544; border: 1px solid #53687d; }
+.fantasy-tabs { display: flex; border-bottom: 1px solid #263544; gap: 6px; }
+.fantasy-tab { background: transparent; border-radius: 8px 8px 0 0; color: #9db0c2; padding: 11px 16px; }
+.fantasy-tab.active { background: #1d3b36; color: #fff; }
+.draft-list-heading { align-items: end; display: flex; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.draft-list-heading h2 { margin: 0; }
+.position-filter { color: #9db0c2; font-size: .8rem; font-weight: 700; gap: 4px; }
+.position-filter select { min-width: 150px; }
+.roster-panel { background: #16212d; border: 1px solid #263544; border-radius: 12px; padding: 24px; }
+.roster-panel h2 { margin: 4px 0 8px; }
+.roster-slots { display: grid; gap: 10px; margin-top: 20px; }
+.roster-slot { align-items: center; border: 1px dashed #53687d; border-radius: 9px; color: #8da2b5; display: grid; gap: 14px; grid-template-columns: 60px 1fr; padding: 14px; }
+.roster-slot.filled { background: #1d3b36; border: 1px solid #3ca879; color: #d8ffe9; }
+.roster-slot div { display: grid; gap: 3px; }
+.roster-slot span { font-size: .85rem; }
+
+@media (max-width: 850px) {
+  .draft-layout { grid-template-columns: 1fr; }
+  .draft-board { position: static; }
+  .draft-list-heading { align-items: stretch; flex-direction: column; }
+}
 
 @media (max-width: 600px) {
     .history-card {
