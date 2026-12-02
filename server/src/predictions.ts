@@ -300,15 +300,12 @@ predictionsRouter.post("/submit", async (req, res) => {
         }
 
         // Winning against Pulse Bot awards one trophy.
-        const trophyChange = outcome === "win" ? 1 : 0;
-
         const updatedUser = await client.query(
             `UPDATE users
-            SET tokens = tokens + $1,
-                trophies = trophies + $2
-            WHERE id = $3
+            SET tokens = tokens + $1
+            WHERE id = $2
             RETURNING id, username, tokens, trophies, fantasy_trophies, is_demo`,
-            [tokenChange, trophyChange, userId]
+            [tokenChange, userId]
         );
 
         // Saves the completed prediction and its results.
@@ -345,7 +342,6 @@ predictionsRouter.post("/submit", async (req, res) => {
             outcome,
             wager,
             tokenChange,
-            trophyChange,
             user: updatedUser.rows[0]
         });
 

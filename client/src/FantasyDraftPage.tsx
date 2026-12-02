@@ -114,7 +114,7 @@ export function FantasyDraftPage() {
 
   if (!state?.contest) {
     return <section className="card fantasy-join">
-      <p className="eyebrow">WEEKLY FANTASY CONTEST</p>
+      <p className="eyebrow">FANTASY CONTEST</p>
       <h1>Five-team snake draft</h1>
       <p>Enter for <strong>200 tokens</strong>. You draft against four bots with no salary cap.</p>
       <p className="muted">Roster: QB · RB · WR · TE · FLEX (RB, WR, or TE)</p>
