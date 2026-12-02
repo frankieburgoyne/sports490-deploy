@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { api, useAuth, type User } from "./auth";
+import { DemoControls } from "./DemoControls";
 
 // Shown after signup and after a password reset. The code is only displayed this one time.
 function RecoveryCodeScreen({ code, onDone }: { code: string; onDone: () => void }) {
@@ -27,7 +28,8 @@ export function HomePage() {
       <p>Tokens: {user.tokens}</p>
       <p>Fantasy trophies: {user.fantasy_trophies ?? 0}</p>
       <Link to="/cards">Browse player cards</Link>
-      <Link to="/fantasy">Join the weekly fantasy draft</Link>
+      <Link to="/fantasy">Join the fantasy draft</Link>
+      <DemoControls />
     </div>
   );
 }

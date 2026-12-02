@@ -5,11 +5,13 @@ import { fileURLToPath } from "node:url";
 import { setupAuth, authRouter, requireLogin } from "./auth.js";
 import { cardsRouter } from "./cards.js";
 import { predictionsRouter } from "./predictions.js";
+import { demoRouter } from "./demo.js";
 
 const app = express();
 
 setupAuth(app);
 app.use("/api/auth", authRouter);
+app.use("/api/demo", requireLogin, demoRouter);
 app.use("/api/cards", requireLogin, cardsRouter);
 app.use("/api/predictions", requireLogin, predictionsRouter);
 app.use("/api/fantasy", requireLogin, fantasyRouter);
