@@ -305,11 +305,10 @@ predictionsRouter.post("/submit", async (req, res) => {
         const updatedUser = await client.query(
             `UPDATE users
             SET tokens = tokens + $1,
-                trophies = trophies + $2,
-                fantasy_wins = fantasy_wins + $3
-            WHERE id = $4
-            RETURNING id, username, tokens, trophies, fantasy_wins, is_demo`,
-            [tokenChange, trophyChange, outcome === "win" ? 1 : 0, userId]
+                trophies = trophies + $2
+            WHERE id = $3
+            RETURNING id, username, tokens, trophies, fantasy_trophies, is_demo`,
+            [tokenChange, trophyChange, userId]
         );
 
         // Saves the completed prediction and its results.
