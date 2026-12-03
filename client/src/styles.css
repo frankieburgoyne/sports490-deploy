@@ -9,22 +9,73 @@ a {
 }
 .topbar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 12px 24px;
+  gap: 24px;
+  padding: 10px 24px;
   background: #16212d;
   border-bottom: 1px solid #263544;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 .topbar nav {
   display: flex;
-  gap: 16px;
+  flex: 1;
+  gap: 4px;
   align-items: center;
 }
+.topbar nav a {
+  color: #9db0c2;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+}
+.topbar nav a:hover {
+  background: #1d3b36;
+  color: #fff;
+}
+.topbar nav span {
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 6px 14px;
+  background: #0f1720;
+  border: 1px solid #263544;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: #d5e0ea;
+}
+.topbar nav button {
+  padding: 7px 14px;
+  font-size: 0.9rem;
+  background: #263544;
+  border: 1px solid #53687d;
+  transition: background 0.2s;
+}
+.topbar nav button:hover {
+  background: #2f4357;
+}
 .brand {
-  font-weight: 700;
+  font-weight: 800;
   font-size: 1.2rem;
+  letter-spacing: 0.02em;
   text-decoration: none;
   color: #fff;
+}
+@media (max-width: 850px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .topbar nav {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .topbar nav span {
+    margin-left: 0;
+  }
 }
 main {
   max-width: 1100px;
@@ -431,3 +482,4 @@ select {
         align-items: flex-start;
     }
 }
+
