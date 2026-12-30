@@ -95,14 +95,6 @@ Environment variables set on Render: `DATABASE_URL` (the Neon connection string)
 Ensure all testing runner packages and project dependencies are fully installed via npm.
 Will be implemented at a later date.
 
-## Authors & Team Members
-
-* Jackson Devlin (@Jackdev934) — jrdevlin@email.sc.edu
-* Markael Sanders (@MarkSand803) — markael@email.sc.edu
-* Nicholas Hippchen (@Njhippchen) — hippchn@email.sc.edu
-* Dylan Lesesne (@DylanLesesne24) — dlesesne@email.sc.edu
-* Frankie Burgoyne (@frankieburgoyne) — burgoynf@email.sc.edu
-
 ## Coding Style & Code Quality
 
 * Style Guide: [Google JavaScript/TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html)
